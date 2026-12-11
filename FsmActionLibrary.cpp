@@ -193,9 +193,8 @@ void WaitEnter(const void* data, void* state, FsmContext& ctx)
     }
 }
 
-int WaitUpdate(const void* data, void* state, FsmContext& ctx)
+int WaitUpdate([[maybe_unused]] const void* data, void* state, FsmContext& ctx)
 {
-    (void)data;
     auto* s = static_cast<WaitState*>(state);
     s->elapsed += ctx.dt;
     if (s->elapsed < s->seconds)

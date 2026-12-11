@@ -57,7 +57,7 @@ extern "C"
     // factories, editor metas and the Fsm graph domain. Called at package load
     // through ::DekiPluginRegisterComponents, and again whenever the registries
     // are cleared while this DLL stays loaded (plugin-only hot reload).
-    DEKI_FSM_API void DekiFsmRegisterGraphTypes(void)
+    DEKI_FSM_API void DekiFsmRegisterGraphTypes()
     {
         RegisterFsmNodeType<FsmStartNode>();
         RegisterFsmNodeType<FsmAwakeNode>();
@@ -89,7 +89,7 @@ extern "C"
     }
 
     // Registers the package's components once. Returns how many there are.
-    DEKI_FSM_API int DekiFsmEnsureRegistered(void)
+    DEKI_FSM_API int DekiFsmEnsureRegistered()
     {
         if (s_FsmRegistered)
         {
@@ -110,12 +110,12 @@ extern "C"
 
 extern "C"
 {
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki FSM Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -124,18 +124,18 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         DekiFsmInitSystem();
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         s_FsmRegistered = false;
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiFsmGetAutoComponentCount();
     }
@@ -145,7 +145,7 @@ extern "C"
         return ::DekiFsmGetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         DekiFsmEnsureRegistered();
         // Outside the s_FsmRegistered check on purpose: every hot reload (full
@@ -154,7 +154,7 @@ extern "C"
         DekiFsmRegisterGraphTypes();
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop()
     {
         // Machine state lives in each FsmComponent, which goes away with the
         // play-mode scene, so there is nothing global to reset.
@@ -168,7 +168,7 @@ extern "C"
     // Package-specific API, with names that do not clash when DLLs link each other
     // =============================================================================
 
-    DEKI_FSM_API const char* DekiFsmGetName(void)
+    DEKI_FSM_API const char* DekiFsmGetName()
     {
         return "FSM";
     }
