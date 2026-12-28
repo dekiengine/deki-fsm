@@ -59,8 +59,9 @@ constexpr int kFalsePin = 1;
 struct BoundState
 {
     Deki::PropertyBinding binding;
-    uint8_t bound;  // 1 once the reference resolved (0: the FSM has failed)
-    uint8_t flag;   // Set Property: applied; Compare Property: fired
+    uint8_t bound;       // 1 once the reference resolved (0: the FSM has failed)
+    uint8_t flag;        // Set Property: applied; Compare Property: fired
+    uint8_t writesText;  // Set Property: a variable into a text
 };
 
 // Resolves a reference to a live binding. A "Variable" reference is the
@@ -247,9 +248,46 @@ const FsmActionOps kSendEventOps = { sizeof(SendEventState), nullptr, &SendEvent
 // Set Property
 // ---------------------------------------------------------------------------
 
+// A variable's value as text, "3" for 3.0. False, after failing the FSM, when
+// there is no such variable.
+bool ReadVariableText(FsmContext& ctx, const std::string& name, std::string& out)
+{
+    Deki::PropertyRef ref;
+    ref.component = Deki::kVariableRefComponent;
+    ref.field = name;
+    ref.Rehash();
+    Deki::PropertyBinding b;
+    if (!ctx.fsm || !ctx.fsm->BindVariable(ref, b))
+    {
+        return false;
+    }
+    const auto type = static_cast<Deki::PropertyType>(b.info->type);
+    if (type == Deki::PropertyType::String)
+    {
+        out = *static_cast<const std::string*>(b.field);
+        return true;
+    }
+    char text[40];
+    std::snprintf(text, sizeof(text), "%.6g", ReadBoundProperty(b));
+    out = type != Deki::PropertyType::Bool ? text : ReadBoundProperty(b) != 0.0 ? "true" : "false";
+    return true;
+}
+
 void SetPropertyEnter(const void* data, void* state, FsmContext& ctx)
 {
     const auto* d = static_cast<const FsmSetPropertyAction*>(data);
+    auto* s = static_cast<BoundState*>(state);
+    if (!d->valueVariable.empty() && BindRef(ctx, d->target, "Set Property", s->binding) &&
+        static_cast<Deki::PropertyType>(s->binding.info->type) == Deki::PropertyType::String)
+    {
+        s->writesText = 1;
+        s->bound = 1;
+        return;
+    }
+    if (ctx.fsm && ctx.fsm->Failed())
+    {
+        return;
+    }
     BindOrFailFrom(ctx, d->target, d->value, d->valueVariable, "Set Property", static_cast<BoundState*>(state));
 }
 
@@ -264,7 +302,16 @@ int SetPropertyUpdate(const void* data, void* state, FsmContext& ctx)
 
     // Everything costly happened at bind time, so this is a store. A value
     // read from a variable is a number, not text to parse.
-    if (d->valueVariable.empty())
+    if (s->writesText)
+    {
+        // The value in front of the variable's: "Score: " and 3.
+        std::string text;
+        if (ReadVariableText(ctx, d->valueVariable, text))
+        {
+            WriteBoundProperty(s->binding, d->value + text);
+        }
+    }
+    else if (d->valueVariable.empty())
     {
         WriteBoundProperty(s->binding, d->value);
     }

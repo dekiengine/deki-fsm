@@ -79,7 +79,7 @@ unwired entry is just an unused hook. Custom events reach every track,
 | **Wait** | Pause for N seconds. | done |
 | **Send Event** | Raise an event on this machine, optionally after a delay. The only action that raises one. | done |
 | **Send Event To** | Raise an event on *another* object's machine. Door tells room. | done |
-| **Set Property** | Write a value to any field, transform value or variable. | done |
+| **Set Property** | Write a value to any field, transform value or variable. Into a text, a variable named in `valueVariable` goes after `value`: "Score: " and 3. | done |
 | **Modify Property** | Arithmetic on any numeric target: add, subtract, multiply, divide, min, max. Score and health live here. | done |
 | **Random Property** | Write a random number into any numeric target; `wholeNumbers` for die rolls. | done |
 | **Compare Property** | The `if` of the graph: branch on any component's live data. `waitUntilTrue` turns it into a gate that parks until the comparison holds. | true, false |
@@ -89,6 +89,10 @@ unwired entry is just an unused hook. Custom events reach every track,
 | **Set Parent** | Reparent an object; an empty parent moves it to the scene root. | done |
 | **Play Animation** | Pick a sequence on an `AnimationComponent` and play it, optionally waiting for it to finish. | done |
 | **Watch Button** | Park until the button is clicked. The input-to-transition bridge: wire `clicked` to a Send Event. | clicked |
+| **Key** | Wait for a key to be pressed, wait until it is down, or look at once whether it is. | down, up |
+| **Touching** | Do two objects touch? Compares the boxes around what they and their children draw, so it needs no physics. `waitUntilTrue` turns it into a gate. | true, false |
+| **Move** | Move an object at a speed for a time. 0 seconds moves it for one frame, for a flow that goes round every frame. | done |
+| **Next Frame** | Continue on the next frame. A ring of actions needs one, or something else that takes time. | done |
 | **Log** | Write a line to the console. Print-debugging for graphs. | done |
 
 Audio and physics actions arrive when there is something to point them at:
@@ -145,7 +149,8 @@ That is what keeps it cheap enough for an ESP32-S3.
 
 Declare a `DEKI_NODE` struct with category `"Fsm/Actions"`, give it
 `DEKI_NODE_INPUTS("in")` plus one `DEKI_NODE_OUTPUTS(...)` label per outcome,
-and register runtime ops with `REGISTER_FSM_ACTION` (see `FsmActionRegistry.h`).
+and register runtime ops with `REGISTER_FSM_ACTION` (see `FsmActionRegistry.h`)
+in the struct's header: from a `.cpp` alone it works on the PC but not on a board.
 `onUpdate` returns `kFsmActionRunning` while the action is still going, else the
 index of the output pin it finished on.
 
@@ -164,6 +169,8 @@ Property easing).
 | `deki-nodegraph` | Deki package |
 | `deki-2d` | Deki package |
 | `deki-tween` | Deki package |
+| `deki-rendering` | Deki package |
+| `deki-input` | Deki package |
 
 ## Namespace
 

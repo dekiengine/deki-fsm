@@ -6,6 +6,8 @@
 #include <deki/assets/AssetRef.h>
 #include <deki/reflection/PropertyRef.h>
 
+#include "deki-nodegraph/NodeGraphHost.h"
+
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -57,7 +59,7 @@ namespace DekiFsm
 /// frame, or a graph with nothing to run.
 DEKI_CATEGORY("Logic")
 DEKI_DESCRIPTION("Runs a state machine graph asset on this object.")
-class FsmComponent : public Deki::Component
+class FsmComponent : public Deki::Component, public DekiNodeGraph::INodeGraphHost
 {
 public:
     // The state-machine graph: a ".asset" of type "FsmGraph". Without one the
@@ -86,6 +88,17 @@ public:
     void SendEvent(const std::string& name);
 
     bool Failed() const { return m_Failed; }
+
+    // INodeGraphHost: for a node editor inside the game.
+    const char* GraphDomain() const override { return "Fsm"; }
+    std::string GraphGuid() const override { return graph.guid; }
+    /// Starts this object's machine again on the compiled graph in `data`, in
+    /// place of its asset. Other objects running that asset keep it.
+    bool RunGraph(const uint8_t* data, size_t size) override;
+    /// True for the active states, the groups they are in, and the actions
+    /// they are running.
+    bool IsNodeRunning(uint32_t id) const override;
+    const std::string& GraphError() const override { return m_Error; }
 
     /// The first track's state name ("" while there is none), for debug
     /// displays.
@@ -222,6 +235,10 @@ private:
     bool m_Initialized = false;       // tracks built for m_LastGraph
     FsmGraph* m_LastGraph = nullptr;  // to notice an asset reload or reassign
     bool m_Failed = false;
+    // What stopped the machine, "" while it runs.
+    std::string m_Error;
+    // The graph RunGraph was given, which then runs in place of the asset's.
+    std::unique_ptr<FsmGraph> m_OwnGraph;
     int m_TransitionsThisFrame = 0;
 
     // Read by index, never erased from the front: handling an event can queue

@@ -85,6 +85,10 @@ extern "C"
         RegisterFsmNodeType<FsmSendEventToAction>();
         RegisterFsmNodeType<FsmLogAction>();
         RegisterFsmNodeType<FsmWatchButtonAction>();
+        RegisterFsmNodeType<FsmKeyAction>();
+        RegisterFsmNodeType<FsmTouchingAction>();
+        RegisterFsmNodeType<FsmMoveAction>();
+        RegisterFsmNodeType<FsmNextFrameAction>();
         DekiFsmRegisterEditorGraphDomain();
     }
 

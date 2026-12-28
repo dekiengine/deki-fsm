@@ -95,17 +95,35 @@ private:
 /// Registers this package's own actions (FsmActionLibrary.cpp). Called from
 /// DekiFsmInitSystem.
 void RegisterActionLibrary();
+/// The same for the ones in FsmGameActions.cpp: keys, touching and moving.
+void RegisterGameActions();
 
-// Registers runtime ops for an action struct. Put it at file scope in a .cpp,
-// next to the callbacks. ClassName must be a DEKI_NODE type; the key is the
-// hash of its node name, which is what the graph loader stores.
+// Registers runtime ops for an action struct. Put it in the struct's header,
+// below the struct, with the ops declared there and defined in a .cpp:
+//
+//     extern const DekiFsm::FsmActionOps kPlaySoundOps;
+//     REGISTER_FSM_ACTION(PlaySoundAction, kPlaySoundOps);
+//
+// In a .cpp that nothing else uses it works on the PC only: a firmware links
+// the game from an archive, and the linker drops such a file, ops and all. The
+// header is in the generated code, which is always linked.
+//
+// ClassName must be a DEKI_NODE type; the key is the hash of its node name,
+// which is what the graph loader stores.
+//
+// The code generator reads the header too, with nothing of the package to link
+// with, so there it is only a declaration.
+#ifdef DEKI_CODEGEN_SHARD_COUNT
+#define REGISTER_FSM_ACTION(ClassName, Ops) struct ClassName##_FsmActionRegistrar
+#else
 #define REGISTER_FSM_ACTION(ClassName, Ops)                                                                            \
     static struct ClassName##_FsmActionRegistrar                                                                       \
     {                                                                                                                  \
         ClassName##_FsmActionRegistrar()                                                                               \
         {                                                                                                              \
-            FsmActionRegistry::Instance().Register(::Deki::HashString(ClassName::StaticNodeName), Ops);                \
+            ::DekiFsm::FsmActionRegistry::Instance().Register(::Deki::HashString(ClassName::StaticNodeName), Ops);     \
         }                                                                                                              \
     } s_##ClassName##_FsmActionRegistrar
+#endif
 
 }  // namespace DekiFsm

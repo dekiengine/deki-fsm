@@ -4,6 +4,7 @@
 
 #include "deki-2d/ButtonComponent.h"
 
+#include <deki/ComponentInterfaceAdapters.h>
 #include <deki/LogSystem.h>
 #include <deki/Time.h>
 #include <deki/Scene.h>
@@ -127,7 +128,7 @@ void FsmComponent::Awake()
 
 void FsmComponent::Update()
 {
-    FsmGraph* g = graph.Get();
+    FsmGraph* g = m_OwnGraph ? m_OwnGraph.get() : graph.Get();
     if (!g || !g->data)
     {
         return;  // no graph assigned: nothing to run, and not an error
@@ -187,6 +188,45 @@ void FsmComponent::SendEvent(const std::string& name)
     m_EventQueue.push_back({ name, -1 });
 }
 
+bool FsmComponent::RunGraph(const uint8_t* data, size_t size)
+{
+    auto own = std::make_unique<FsmGraph>();
+    own->data = DekiNodeGraph::NodeGraphData::LoadFromMemory(data, size);
+    if (!own->data)
+    {
+        return false;
+    }
+    // Here and not on the next Update: the machine's pointers lead into the
+    // graph that goes away now, and the new one may land at its address.
+    ResetMachine();
+    m_OwnGraph = std::move(own);
+    m_LastGraph = m_OwnGraph.get();
+    return true;
+}
+
+bool FsmComponent::IsNodeRunning(uint32_t id) const
+{
+    if (m_Failed)
+    {
+        return false;
+    }
+    for (const Track& track : m_Tracks)
+    {
+        if ((track.active && track.active->id == id) || (track.current && track.current->id == id))
+        {
+            return true;
+        }
+        for (const Track::GroupFrame& frame : track.groups)
+        {
+            if (frame.group->id == id)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 const std::string& FsmComponent::ActiveStateName() const
 {
     if (!m_Tracks.empty() && m_Tracks[0].active && m_Tracks[0].active->typeId == kStateId)
@@ -205,6 +245,7 @@ void FsmComponent::FailFsm(const char* message)
     DEKI_LOG_ERROR("FsmComponent (%s): %s — machine stopped", GetOwner() ? GetOwner()->GetName().c_str() : "?",
                    message ? message : "unknown error");
     m_Failed = true;
+    m_Error = message ? message : "unknown error";
 }
 
 Deki::Object* FsmComponent::ResolveTargetObject(const std::string& name)
@@ -264,6 +305,7 @@ void FsmComponent::ResetMachine()
     m_Tracks.clear();
     m_Initialized = false;
     m_Failed = false;
+    m_Error.clear();
     m_EventQueue.clear();
     m_EventHead = 0;
     m_MaxActionState = 0;    // re-measured from the new graph on the next init
@@ -871,3 +913,19 @@ void FsmComponent::RunActions()
 }
 
 }  // namespace DekiFsm
+
+// Called from DekiFsmInitSystem() (FsmInit.cpp), so the adapter is registered
+// even where the linker drops object files that hold only static initializers.
+void DekiFsmRegisterGraphHostAdapters()
+{
+    static bool s_Registered = false;
+    if (s_Registered)
+    {
+        return;
+    }
+    s_Registered = true;
+    Deki::ComponentInterfaceAdapters::Register(
+        DekiNodeGraph::INodeGraphHost::kInterfaceID, ::Deki::TypeId<DekiFsm::FsmComponent>(),
+        [](Deki::Component* c) -> void*
+        { return static_cast<DekiNodeGraph::INodeGraphHost*>(static_cast<DekiFsm::FsmComponent*>(c)); });
+}

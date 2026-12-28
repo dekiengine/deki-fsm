@@ -8,6 +8,8 @@
   "buildDefine": "DEKI_PACKAGE_FSM",
   "requires": [
     "deki-nodegraph",
+    "deki-rendering",
+    "deki-input",
     "deki-2d",
     "deki-tween"
   ],

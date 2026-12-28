@@ -10,7 +10,23 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **Four actions for games**: Key (wait for a key or look whether it is down),
+  Touching (do two objects touch, without physics), Move (at a speed) and Next
+  Frame, which a ring of actions needs.
+- **Set Property writes a variable into a text**, after `value`: "Score: 3". It
+  stopped the machine before.
+- `FsmComponent` is an `INodeGraphHost`: a node editor inside a game can hand it
+  a changed graph while it runs (`RunGraph`), see which actions it is doing
+  (`IsNodeRunning`) and what stopped it (`GraphError`).
+
+### Fixed
+- `REGISTER_FSM_ACTION` works in a header, which is where a project's own action
+  needs it: from a `.cpp` that nothing else uses, a board build left the action
+  out and the machine stopped at it.
+
 ### Changed
+- Needs deki-rendering and deki-input, for Touching and Key.
 - Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
   place of `(void)x`, `()` in place of `(void)` in parameter lists.
 

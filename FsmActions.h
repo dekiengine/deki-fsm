@@ -75,6 +75,63 @@ enum class FsmMathOp : uint8_t
     Max,
 };
 
+// The keys the Key action knows, with the ids of deki-input's Keys.h.
+enum class FsmKey : uint16_t
+{
+    Space = 32,
+    Enter = 13,
+    Tab = 9,
+    Backspace = 8,
+    Up = 1001,
+    Down = 1002,
+    Left = 1003,
+    Right = 1004,
+    A = 'a',
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+    I,
+    J,
+    K,
+    L,
+    M,
+    N,
+    O,
+    P,
+    Q,
+    R,
+    S,
+    T,
+    U,
+    V,
+    W,
+    X,
+    Y,
+    Z,
+    Num0 = '0',
+    Num1,
+    Num2,
+    Num3,
+    Num4,
+    Num5,
+    Num6,
+    Num7,
+    Num8,
+    Num9,
+};
+
+// What the Key action does about its key.
+enum class FsmKeyCheck : uint8_t
+{
+    WaitForPress = 0,  // waits until it goes down
+    WaitUntilHeld,     // waits until it is down, which it may be already
+    LookNow,           // goes on at once, down one pin or the other
+};
+
 /// Does nothing for a set number of seconds, then continues. Wait 2s wired
 /// onward means "two seconds later, ...".
 struct FsmWaitAction
@@ -323,6 +380,65 @@ public:
     DEKI_EXPORT DEKI_OBJECT_NAME(Deki2D::ButtonComponent) std::string buttonObject;
 };
 
+/// Waits for a key, or looks whether it is down.
+struct FsmKeyAction
+{
+    DEKI_NODE(FsmKeyAction, "FsmKey", "Fsm/Actions")
+    static constexpr const char* kStaticNodeDisplayName = "Key";
+    static constexpr const char* kStaticNodeDescription = "Wait for a key, or look whether it is down.";
+    DEKI_NODE_INPUTS("in")
+    DEKI_NODE_OUTPUTS("down", "up")
+public:
+    DEKI_EXPORT FsmKey key = FsmKey::Space;
+    DEKI_EXPORT FsmKeyCheck check = FsmKeyCheck::WaitForPress;
+};
+
+/// Looks whether two objects touch: whether the boxes around what they and
+/// their children draw overlap. No physics is needed. An object that is not
+/// active touches nothing.
+///
+/// waitUntilTrue waits here until they do, as in Compare Property.
+struct FsmTouchingAction
+{
+    DEKI_NODE(FsmTouchingAction, "FsmTouching", "Fsm/Actions")
+    static constexpr const char* kStaticNodeDisplayName = "Touching";
+    static constexpr const char* kStaticNodeDescription = "Do two objects touch? Continue down true or false.";
+    DEKI_NODE_INPUTS("in")
+    DEKI_NODE_OUTPUTS("true", "false")
+public:
+    DEKI_EXPORT DEKI_OBJECT_NAME() std::string targetObject;
+    DEKI_EXPORT DEKI_OBJECT_NAME() std::string otherObject;
+    DEKI_EXPORT bool waitUntilTrue = false;
+};
+
+/// Moves an object at a speed for some seconds, then continues. With 0 seconds
+/// it moves for one frame: wired in a ring with a Key action that looks now,
+/// that is walking while a key is down.
+struct FsmMoveAction
+{
+    DEKI_NODE(FsmMoveAction, "FsmMove", "Fsm/Actions")
+    static constexpr const char* kStaticNodeDisplayName = "Move";
+    static constexpr const char* kStaticNodeDescription = "Move an object at a speed. 0 seconds is one frame.";
+    DEKI_NODE_INPUTS("in")
+    DEKI_NODE_OUTPUTS("done")
+public:
+    DEKI_EXPORT DEKI_OBJECT_NAME() std::string targetObject;
+    DEKI_EXPORT DEKI_UNIT(Distance) float xPerSecond = 5.0f;
+    DEKI_EXPORT DEKI_UNIT(Distance) float yPerSecond = 0.0f;
+    DEKI_EXPORT float seconds = 0.0f;
+};
+
+/// Continues on the next frame. A ring of actions that all finish at once
+/// needs one, or it would never end the frame.
+struct FsmNextFrameAction
+{
+    DEKI_NODE(FsmNextFrameAction, "FsmNextFrame", "Fsm/Actions")
+    static constexpr const char* kStaticNodeDisplayName = "Next Frame";
+    static constexpr const char* kStaticNodeDescription = "Continue on the next frame. For actions wired in a ring.";
+    DEKI_NODE_INPUTS("in")
+    DEKI_NODE_OUTPUTS("done")
+};
+
 #include "generated/FsmWaitAction.gen.h"
 #include "generated/FsmSendEventAction.gen.h"
 #include "generated/FsmSetPropertyAction.gen.h"
@@ -337,5 +453,9 @@ public:
 #include "generated/FsmSendEventToAction.gen.h"
 #include "generated/FsmLogAction.gen.h"
 #include "generated/FsmWatchButtonAction.gen.h"
+#include "generated/FsmKeyAction.gen.h"
+#include "generated/FsmTouchingAction.gen.h"
+#include "generated/FsmMoveAction.gen.h"
+#include "generated/FsmNextFrameAction.gen.h"
 
 }  // namespace DekiFsm
