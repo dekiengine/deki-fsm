@@ -30,6 +30,12 @@ alongside one that has them.
 - Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
   place of `(void)x`, `()` in place of `(void)` in parameter lists.
 
+## 0.60.0
+
+### Changed
+- Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
+  place of `(void)x`, `()` in place of `(void)` in parameter lists.
+
 ## 0.40.0
 
 ### Changed
