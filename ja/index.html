@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-fsm<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-fsm<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-fsm.png" alt=""/>
 </div>
     <p>ビジュアルなステートマシン。キャンバス上にステート、グループ、トランジションを置き、各ステートの中にアクションフローを持ちます。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-fsm">github.com/dekiengine/deki-fsm</a> · 最新リリース: 0.60.0 · エンジン 0.40.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-nodegraph/ja/">deki-nodegraph</a>, <a href="https://dekiengine.github.io/deki-2d/ja/">deki-2d</a>, <a href="https://dekiengine.github.io/deki-tween/ja/">deki-tween</a></p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-fsm">github.com/dekiengine/deki-fsm</a> · 最新リリース: 0.72.0 · エンジン 0.72.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-nodegraph/ja/">deki-nodegraph</a>, <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a>, <a href="https://dekiengine.github.io/deki-2d/ja/">deki-2d</a>, <a href="https://dekiengine.github.io/deki-tween/ja/">deki-tween</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-fsm &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>FSM</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -180,22 +180,34 @@ FsmComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>Four actions for games</b>: Key (wait for a key or look whether it is down), Touching (do two objects touch, without physics), Move (at a speed) and Next Frame, which a ring of actions needs.</li>
+<li><b>Set Property writes a variable into a text</b>, after <span class="tt">value</span>: "Score: 3". It stopped the machine before.</li>
+<li><span class="tt">FsmComponent</span> is an <span class="tt">INodeGraphHost</span>: a node editor inside a game can hand it a changed graph while it runs (<span class="tt">RunGraph</span>), see which actions it is doing (<span class="tt">IsNodeRunning</span>) and what stopped it (<span class="tt">GraphError</span>).</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Fixed</h2>
+<ul>
+<li><span class="tt">REGISTER_FSM_ACTION</span> works in a header, which is where a project's own action needs it: from a <span class="tt">.cpp</span> that nothing else uses, a board build left the action out and the machine stopped at it.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+Changed</h2>
+<ul>
+<li>Needs deki-rendering and deki-input, for Touching and Key.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Changed</h2>
 <ul>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.40.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.40.0: built against engine 0.40.0. A build of this package from before does not load and is rebuilt.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-fsm/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.71.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.72.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
